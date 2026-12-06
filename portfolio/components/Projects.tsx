@@ -28,6 +28,7 @@ interface Project {
   description: string;
   longDescription: string;
   tech: string[];
+  fitWhole?: boolean; // show the whole card image (portrait media) over a blurred fill instead of cropping
 }
 
 export default function Projects() {
@@ -35,6 +36,33 @@ export default function Projects() {
   const [imageIndex, setImageIndex] = useState(0);
 
   const projects: Project[] = [
+    {
+      title: "Glyphworks",
+      caption: "Live ASCII scenes in the browser",
+      images: [
+        "/images/glyphworks.gif",
+        ...["black-hole", "the-starry-night", "lake-house", "bonfire", "flyover", "redwood-rain", "orrery", "ringed-planet", "code-a", "neural-net"].map((s) => `/images/glyphworks-${s}.jpg`),
+      ],
+      description: "Eleven live scenes drawn entirely in text characters, rendered one character at a time.",
+      longDescription: "A single-file, dependency-free renderer that draws animated scenes (a rotating Earth, a black hole, a neural net, a ringed planet, The Starry Night and more) as a grid of letters and symbols picked by brightness. Each scene tells a short story and runs live in any browser.",
+      tech: ["JavaScript", "Canvas", "HTML", "ASCII Rendering", "Generative Art", "GitHub Pages"],
+    },
+    {
+      title: "FORGE: Multi-Agent Trading Council",
+      caption: "AI agents that research, debate and vote on trades",
+      images: ["/images/forge-townhall.gif", "/images/forge-townhall.png"],
+      description: "A council of AI agents that brief, argue and vote on prediction-market and options trades.",
+      longDescription: "Specialist agents (finance lead, quant, operator, copy-trader, options desk, sports desk) each research and propose trades, then vote blind; 2 of 3 YES votes send a trade to an executor with risk caps and paper trading by default. A live town hall seats every agent around a pixel-art table under a real-time markets and commodities wall, answering open questions with a local Ollama model. Every session is logged to a dashboard and an Obsidian vault.",
+      tech: ["Python", "Claude Agents", "Ollama", "Kalshi API", "Polymarket", "Multi-Agent Systems", "Obsidian"],
+    },
+    {
+      title: "Digital Fly Brain",
+      caption: "Connectome-driven Drosophila that learns",
+      images: ["/images/flybrain.gif", "/images/flybrain-dashboard.png"],
+      description: "The full MaleCNS fly connectome running as a GPU spiking network, driving a simulated fly body trained with PPO.",
+      longDescription: "The MaleCNS v1.0 connectome (165,122 neurons, 25.56M connections) runs as a GPU leaky integrate-and-fire network wired into a NeuroMechFly body in MuJoCo. A PPO policy learns from the fly's own 1,314 descending-neuron rates, so the real wiring can't be bypassed. On the central-VNC circuit, locomotion training went from 0% to 100% success in about 9 minutes. A live Next.js dashboard shows every neuron at its soma position flashing as it spikes, plus actions, motor output and training metrics.",
+      tech: ["Python", "PyTorch CUDA", "Spiking Neural Nets", "MuJoCo", "PPO", "Connectomics", "FastAPI", "Next.js", "WebGL"],
+    },
     {
       title: "Neuro-symbolic Understanding of Laundry Care Labels",
       caption: "Real-time computer vision pipeline with Schema-Based Reasoning",
@@ -58,11 +86,12 @@ export default function Projects() {
       description: "RaspberryPi-5 driven telescope system for precise Alt/AZ motion.",
       longDescription: "A lightweight, portable, 3D-Printed Telescope platform using hall-effect encoders driven closed loop positioning. Starfinder ground controll software converts observer GPS, altitude, and UTC time into target Alt/Az coordinates;",
       tech: ["Raspberry-Pi5","Python", "C", "Hall Effect Encoders","Gearboxes","Optics", "Skyfield", "Batteries"],
+      fitWhole: true,
     },
     {
       title: "SO-Arm 101 Robotic Arm",
       caption: "Servo-driven articulated manipulator",
-      images: ["/images/soarm101_1.jpg", "/images/soarm101parts.jpg"],
+      images: ["/images/soarm101_1.jpg", "/images/soarm101_isaaclab_reach.jpg", "/images/soarm101_isaaclab_512envs.jpg", "/images/soarm101parts.jpg"],
       description: "Autonomous robotic arm platform for Machine Learning, motion control, and kinematic simulation.",
       longDescription: "Eight D.O.F autonmous robotic arm using serial-bus controlled servos.Vision Lanauge Action Based Architechture. Issac Sim kinematic validation.",
       tech: ["VLA", "IsaacSim", "LBM", "ROS2", "Kinematics", "Real-to-Sim/Sim-to-real"],
@@ -90,14 +119,6 @@ export default function Projects() {
       description: "CAN-Bus diagnostic and testing tool for automotive electronic modules.",
       longDescription: "Hardware/software system for sniffing and validating CAN-Bus traffic for ECU diagnostics.",
       tech: ["CAN-Bus","Microcontrollers", "Embedded", "ECUs", "C++", "Altium"],
-    },
-    {
-      title: "FPV Drones",
-      caption: "High-performance UAV platforms",
-      images: ["/projects/fpv-drone.jpg"],
-      description: "Design,tuning, and mission planning of FPV drone systems for precision flight.",
-      longDescription: "Development of FPV platforms, PID tuning, and telemetry optimization.",
-      tech: ["FPV VTX","PixHawk", "Betaflight", "Ardupilot", "Radio RF", "ELRS"],
     },
   ];
 
@@ -148,13 +169,18 @@ export default function Projects() {
                 </div>
 
                 <div className="bg-neutral-900/50 border border-white/10 rounded-2xl overflow-hidden transition-all duration-300 flex flex-col h-full shadow-2xl hover:border-white/40 hover:shadow-[0_0_24px_rgba(255,255,255,0.14)]">
-                  <div className="relative aspect-square overflow-hidden bg-neutral-950">
+                  <div className="relative aspect-[4/3] overflow-hidden bg-neutral-950">
+                    {project.fitWhole && (
+                      <img src={project.images[0]} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-110 object-cover opacity-50 blur-xl" />
+                    )}
                     <motion.img
                       src={project.images[0]}
                       alt={project.title}
-                      className="absolute inset-0 h-full w-full object-contain p-2 transition duration-500 group-hover:brightness-110"
+                      className={`absolute inset-0 h-full w-full ${project.fitWhole ? "object-contain" : "object-cover"} transition duration-500 group-hover:scale-105 group-hover:brightness-110`}
                     />
-                    <div className="absolute inset-x-0 bottom-0 flex flex-col gap-2.5 rounded-b-2xl border border-white/45 bg-black/60 p-4 text-white shadow-[inset_0_0_16px_rgba(255,255,255,0.08),0_0_14px_rgba(255,255,255,0.38)] backdrop-blur-xl transition-all duration-300 group-hover:border-white/80 group-hover:shadow-[inset_0_0_20px_rgba(255,255,255,0.14),0_0_20px_rgba(255,255,255,0.65)] sm:p-5">
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex h-full flex-col gap-2.5 rounded-b-2xl border-t border-white/45 bg-black/60 p-4 text-white shadow-[inset_0_0_16px_rgba(255,255,255,0.08),0_0_14px_rgba(255,255,255,0.38)] backdrop-blur-xl transition-all duration-300 group-hover:border-white/80 group-hover:shadow-[inset_0_0_20px_rgba(255,255,255,0.14),0_0_20px_rgba(255,255,255,0.65)] sm:p-5">
                       <h3 className="text-left text-sm font-bold leading-snug text-white drop-shadow-[0_1px_8px_rgba(255,255,255,0.25)] sm:text-base">
                         {project.title}
                       </h3>
@@ -208,7 +234,7 @@ export default function Projects() {
                       variants={breatheVariant}
                       animate="animate"
                       onClick={prevImage} 
-                      className="absolute left-6 text-white z-30"
+                      className="absolute left-6 z-30 rounded-full bg-black/50 p-1 text-white backdrop-blur-sm shadow-[0_0_24px_rgba(255,255,255,0.55)] drop-shadow-[0_0_10px_rgba(255,255,255,0.95)] hover:shadow-[0_0_36px_rgba(255,255,255,0.85)] transition-shadow"
                     >
                       <ChevronLeft size={64} strokeWidth={2.5} />
                     </motion.button>
@@ -217,7 +243,7 @@ export default function Projects() {
                       variants={breatheVariant}
                       animate="animate"
                       onClick={nextImage} 
-                      className="absolute right-6 text-white z-30"
+                      className="absolute right-6 z-30 rounded-full bg-black/50 p-1 text-white backdrop-blur-sm shadow-[0_0_24px_rgba(255,255,255,0.55)] drop-shadow-[0_0_10px_rgba(255,255,255,0.95)] hover:shadow-[0_0_36px_rgba(255,255,255,0.85)] transition-shadow"
                     >
                       <ChevronRight size={64} strokeWidth={2.5} />
                     </motion.button>
